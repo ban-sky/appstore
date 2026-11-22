@@ -2,13 +2,16 @@
 
 [![Build ZeroTier image](https://github.com/ban-sky/appstore/actions/workflows/build-zerotier.yml/badge.svg)](https://github.com/ban-sky/appstore/actions/workflows/build-zerotier.yml)
 
-本仓库沿用 [okxlin/appstore](https://github.com/okxlin/appstore) 的目录结构与 `data.yml` 规范，但**只保留 `zerotier-one` 一个应用**，不包含上游仓库中的其他应用。
+本仓库沿用 [okxlin/appstore](https://github.com/okxlin/appstore) 的目录结构与 `data.yml` 规范，但只收录 ZeroTier 相关的两个应用，不包含上游仓库中的其他应用。
 
 ## 应用列表
 
 | 应用 | 当前版本 | 说明 |
 | --- | --- | --- |
 | [zerotier-one](apps/zerotier-one) | `1.16.2` | 多点虚拟化网络解决方案（A Smart Ethernet Switch for Earth） |
+<!-- zerotier-planet:begin -->
+| [zerotier-planet](apps/zerotier-planet) | `2.0.15` | 自托管 ZeroTier planet + 控制器 |
+<!-- zerotier-planet:end -->
 
 ## 安装到 1Panel
 
