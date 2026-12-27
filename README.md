@@ -61,9 +61,9 @@ rmdir "$IMPORT_DIR"
 ### DeepSeek Harness 自托管版（dsh-custom）
 
 - 应用 key：`dsh-custom`，与 1Panel 官方商店的 `deepseek-harness` 不冲突，可同时安装；
-- 镜像：`ghcr.io/ban-sky/dsh-selfhosted:0.3.0-rc.5`（以及 `:latest`），支持 `linux/amd64` 与 `linux/arm64`；
+- 镜像：`ghcr.io/ban-sky/dsh-selfhosted:<版本>`（以及 `:latest`），版本号见上方应用列表，支持 `linux/amd64` 与 `linux/arm64`；
 - 构建与发布流水线在 [ban-sky/dsh-selfhosted](https://github.com/ban-sky/dsh-selfhosted)：官方版本发布后自动打版本标签、由 GitHub Actions 构建多架构镜像并发布 Release；
-- 本仓库的 [sync-dsh-custom.yml](.github/workflows/sync-dsh-custom.yml) 每 6 小时检查一次上游最新 Release，校验 `SHA256SUMS` 后更新 `apps/dsh-custom` 的版本目录、`latest/` 与下方应用列表中的版本号；
+- 本仓库的 [sync-dsh-custom.yml](.github/workflows/sync-dsh-custom.yml) 每 6 小时检查一次上游最新 Release，校验 `SHA256SUMS` 后更新 `apps/dsh-custom` 的版本目录、`latest/` 与上方应用列表中的版本号；
 - 登录方式为独立的 HTTPS 登录页（用户名 + 密码、安全会话 Cookie），不再使用 HTTP Basic Auth 弹窗。
 
 > 与 ZeroTier 相同，`ghcr.io/ban-sky/dsh-selfhosted` 首次发布时可能为私有。若工作流的匿名拉取校验失败，请到
