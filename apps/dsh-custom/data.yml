@@ -1,0 +1,26 @@
+name: DeepSeek Harness 自托管版
+tags:
+  - AI
+title: DeepSeek Harness 自托管版（优化登录页）
+description: 基于 DeepSeek Harness 官方版本构建，使用独立登录网关替代基础认证，并适配 1Panel。
+additionalProperties:
+  key: dsh-custom
+  name: DeepSeek Harness 自托管版
+  tags:
+    - AI
+  shortDescZh: DeepSeek Harness 官方版本 + 优化后的登录界面与安全会话
+  shortDescEn: DeepSeek Harness with a polished login page and secure sessions
+  description:
+    en: Self-hosted DeepSeek Harness image with a custom sign-in page, secure session cookies, and 1Panel integration.
+    zh: 基于 DeepSeek Harness 官方版本的增强镜像，提供优化后的登录界面、安全会话 Cookie 与 1Panel 集成。
+  type: website
+  crossVersionUpdate: true
+  limit: 0
+  recommend: 0
+  batchInstallSupport: true
+  website: https://github.com/ban-sky/dsh-selfhosted
+  github: https://github.com/ban-sky/dsh-selfhosted
+  document: https://github.com/ban-sky/dsh-selfhosted#readme
+  architectures:
+    - amd64
+    - arm64

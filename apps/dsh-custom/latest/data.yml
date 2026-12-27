@@ -1,0 +1,57 @@
+additionalProperties:
+  formFields:
+    - default: 10443
+      edit: true
+      envKey: PANEL_APP_PORT_HTTPS
+      labelEn: HTTPS Port
+      labelZh: HTTPS 端口
+      required: true
+      rule: paramPort
+      type: number
+      label:
+        en: HTTPS Port
+        zh: HTTPS 端口
+      description:
+        en: Host ports 80 and 443 are not used.
+        zh: 不占用宿主机的 80、443 端口。
+    - default: ""
+      edit: true
+      envKey: HTTPS_ACCESS_HOST
+      labelEn: Access Address
+      labelZh: 访问地址
+      required: true
+      type: text
+      label:
+        en: Access Address
+        zh: 访问地址
+      description:
+        en: Enter the IPv4 address or hostname used in the browser, without https:// or a port.
+        zh: 填写浏览器实际使用的 IPv4 地址或主机名，不要包含 https:// 和端口，例如 192.168.1.10。
+    - default: admin
+      edit: true
+      envKey: DSH_AUTH_USERNAME
+      labelEn: Web Username
+      labelZh: Web 用户名
+      required: true
+      type: text
+      label:
+        en: Web Username
+        zh: Web 用户名
+      description:
+        en: Letters, numbers, dot, underscore, and hyphen are supported.
+        zh: 仅支持字母、数字、点、下划线和连字符。
+    - default: deepseek-harness
+      edit: true
+      envKey: DSH_AUTH_PASSWORD
+      labelEn: Web Password
+      labelZh: Web 访问密码
+      random: true
+      required: true
+      rule: paramComplexity
+      type: password
+      label:
+        en: Web Password
+        zh: Web 访问密码
+      description:
+        en: Use a strong password of at least 12 characters.
+        zh: 请使用至少 12 位的强密码。

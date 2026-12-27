@@ -1,0 +1,60 @@
+name: Sync dsh-custom app
+
+on:
+  schedule:
+    # Every 6 hours, at minute 17
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-dsh-custom
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Sync newest dsh-selfhosted release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPSTREAM_REPO: ban-sky/dsh-selfhosted
+        run: node .github/scripts/sync-dsh-custom.mjs
+
+      - name: Validate synced app
+        run: |
+          version="$(find apps/dsh-custom -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+' | head -n1)"
+          test -n "$version"
+          grep -Fq "| [dsh-custom](apps/dsh-custom) | \`${version}\` |" README.md
+          grep -q '^  key: dsh-custom$' apps/dsh-custom/data.yml
+          diff -u apps/dsh-custom/latest/data.yml "apps/dsh-custom/${version}/data.yml"
+          grep -q "ghcr.io/ban-sky/dsh-selfhosted:${version}" "apps/dsh-custom/${version}/docker-compose.yml"
+          grep -q 'ghcr.io/ban-sky/dsh-selfhosted:latest' apps/dsh-custom/latest/docker-compose.yml
+          ! grep -rq '__DSH_VERSION__' apps/dsh-custom
+          CONTAINER_NAME=dsh-custom \
+            HTTPS_ACCESS_HOST=localhost \
+            DSH_AUTH_USERNAME=admin \
+            DSH_AUTH_PASSWORD=test-password-123 \
+            PANEL_APP_PORT_HTTPS=10443 \
+            docker compose -f "apps/dsh-custom/${version}/docker-compose.yml" config --quiet
+
+      - name: Commit and push
+        run: |
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/dsh-custom README.md
+          git commit -m "chore(dsh-custom): 同步 DeepSeek Harness 自托管版"
+          git push
