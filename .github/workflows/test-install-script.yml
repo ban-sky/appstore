@@ -1,0 +1,57 @@
+name: Test 1Panel install script
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/install-to-1panel.sh"
+      - ".github/workflows/test-install-script.yml"
+      - "apps/**"
+  pull_request:
+    paths:
+      - "scripts/install-to-1panel.sh"
+      - ".github/workflows/test-install-script.yml"
+      - "apps/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-install-script:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build source archive
+        run: git archive --format=tar.gz --prefix=appstore/ -o /tmp/appstore.tar.gz HEAD
+
+      - name: Test install script
+        run: |
+          set -euo pipefail
+          bash -n scripts/install-to-1panel.sh
+
+          # 1. 类似 /opt 的安装父目录，且已有旧临时目录
+          rm -rf /tmp/fake-panel-base
+          mkdir -p /tmp/fake-panel-base/1panel/resource/apps/local/appstore-localApps/stale
+          PANEL_BASE_DIR=/tmp/fake-panel-base bash scripts/install-to-1panel.sh
+          test ! -e /tmp/fake-panel-base/1panel/resource/apps/local/appstore-localApps
+          test -f /tmp/fake-panel-base/1panel/resource/apps/local/dsh-custom/data.yml
+          test -f /tmp/fake-panel-base/1panel/resource/apps/local/zerotier-one/data.yml
+
+          # 2. 直接指定 1Panel 数据目录，且 local 目录尚不存在
+          rm -rf /tmp/fake-panel-data
+          mkdir -p /tmp/fake-panel-data/db
+          touch /tmp/fake-panel-data/db/core.db
+          PANEL_BASE_DIR=/tmp/fake-panel-data bash scripts/install-to-1panel.sh
+          test -f /tmp/fake-panel-data/resource/apps/local/dsh-custom/data.yml
+
+          # 3. 模拟 README 的管道执行方式，并强制走压缩包下载分支
+          rm -rf /tmp/fake-panel-pipe
+          mkdir -p /tmp/fake-panel-pipe/1panel/resource/apps/local
+          cp scripts/install-to-1panel.sh /tmp/install-to-1panel.sh
+          cat /tmp/install-to-1panel.sh | PANEL_BASE_DIR=/tmp/fake-panel-pipe \
+            APPSTORE_ARCHIVE_URL=file:///tmp/appstore.tar.gz bash
+          test -f /tmp/fake-panel-pipe/1panel/resource/apps/local/dsh-custom/data.yml

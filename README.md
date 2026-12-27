@@ -19,25 +19,42 @@
 
 ## 安装到 1Panel
 
-在 1Panel 中新建类型为 `Shell 脚本` 的计划任务，或直接在终端执行（按实际 1Panel 安装目录修改 `PANEL_BASE_DIR`）：
+### 一键安装（推荐）
+
+在 1Panel 所在服务器以 root 执行：
 
 ```bash
-set -euo pipefail
-
-PANEL_BASE_DIR="/opt" # 按实际的 1Panel 安装根目录修改
-LOCAL_APPS_DIR="$PANEL_BASE_DIR/1panel/resource/apps/local"
-IMPORT_DIR="$LOCAL_APPS_DIR/appstore-localApps"
-
-[ -d "$LOCAL_APPS_DIR" ] || { echo "本地应用目录不存在：$LOCAL_APPS_DIR" >&2; exit 1; }
-
-git clone -b main https://github.com/ban-sky/appstore "$IMPORT_DIR"
-cp -a "$IMPORT_DIR/apps/." "$LOCAL_APPS_DIR/"
-
-find "$IMPORT_DIR" -xdev -mindepth 1 -delete
-rmdir "$IMPORT_DIR"
+curl -fsSL https://raw.githubusercontent.com/ban-sky/appstore/main/scripts/install-to-1panel.sh | bash
 ```
 
-执行完成后，在 1Panel 应用商店中刷新本地应用。
+如果服务器无法访问 GitHub，可以先把仓库下载到服务器再执行：
+
+```bash
+APPSTORE_DIR=/path/to/appstore bash /path/to/appstore/scripts/install-to-1panel.sh
+```
+
+也可以指定可访问的镜像地址：
+
+```bash
+APPSTORE_ARCHIVE_URL=https://你的镜像/appstore-main.tar.gz \
+  bash /path/to/install-to-1panel.sh
+```
+
+脚本会：
+
+- 自动识别 1Panel 数据目录（读取 `1pctl` 的 `BASE_DIR`、探测 `/opt` 等常见路径）；也可以显式指定 `PANEL_BASE_DIR=/opt` 或 `PANEL_BASE_DIR=/opt/1panel`；
+- 自动创建缺失的 `resource/apps/local`，不强制依赖 `git`（优先用 `curl`/`wget` 下载仓库压缩包，失败后回退到 `git clone`）；
+- 清理旧版脚本遗留的临时目录 `appstore-localApps`，把 `apps/` 中的应用复制到 `resource/apps/local/<应用key>`；
+- 输出实际安装目录和当前应用列表，便于排查。
+
+安装完成后，在 1Panel 打开「应用商店」→ 点击页面左上角「同步本地应用」→ 如未显示请在筛选里勾选「本地应用」。应用列表中出现 `DeepSeek Harness 自托管版` 即可安装。
+
+### 排查
+
+- **执行后目录仍然没有**：查看脚本输出中的「本地应用目录」；如果提示找不到 1Panel，请手动指定 `PANEL_BASE_DIR`（`/opt` 或 `/opt/1panel` 均可）。
+- **目录里有文件但 1Panel 不显示**：在应用商店页点击「同步本地应用」，并确认勾选了筛选中的「本地应用」。
+- **1Panel 计划任务执行失败**：查看「计划任务 → 执行记录」中的日志；如果服务器无法访问 GitHub，使用 `APPSTORE_DIR` 或 `APPSTORE_ARCHIVE_URL`。
+- 本地应用应位于 `<1Panel 数据目录>/resource/apps/local/<应用key>`，例如 `/opt/1panel/resource/apps/local/dsh-custom`。
 
 ## 镜像与应用
 
@@ -82,6 +99,8 @@ rmdir "$IMPORT_DIR"
 
 ```text
 .
+├── scripts
+│   └── install-to-1panel.sh                # 安装/更新到 1Panel 本地应用
 ├── .github
 │   ├── scripts
 │   │   └── sync-dsh-custom.mjs            # 同步上游 dsh-selfhosted Release
