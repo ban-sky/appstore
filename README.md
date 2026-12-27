@@ -14,7 +14,7 @@
 | [zerotier-planet](apps/zerotier-planet) | `2.0.15` | 自托管 ZeroTier planet + 控制器 |
 <!-- zerotier-planet:end -->
 <!-- dsh-custom:begin -->
-| [dsh-custom](apps/dsh-custom) | `0.3.0-rc.5` | DeepSeek Harness 自托管版：优化登录页与安全会话 |
+| [dsh-custom](apps/dsh-custom) | `0.3.0-rc.5` | DeepSeek Harness（DSH）自托管版：优化登录页与安全会话 |
 <!-- dsh-custom:end -->
 
 ## 安装到 1Panel
@@ -47,12 +47,18 @@ APPSTORE_ARCHIVE_URL=https://你的镜像/appstore-main.tar.gz \
 - 清理旧版脚本遗留的临时目录 `appstore-localApps`，把 `apps/` 中的应用复制到 `resource/apps/local/<应用key>`；
 - 输出实际安装目录和当前应用列表，便于排查。
 
-安装完成后，在 1Panel 打开「应用商店」→ 点击页面左上角「同步本地应用」→ 如未显示请在筛选里勾选「本地应用」。应用列表中出现 `DeepSeek Harness 自托管版` 即可安装。
+安装完成后，在 1Panel 打开「应用商店」→ 点击页面左上角「同步本地应用」。`dsh-custom` 的显示名称为 `DeepSeek Harness（DSH）自托管版`；可在搜索框搜索 `DeepSeek` 或 `DSH` 定位。
+
+> 1Panel 会把本地应用排在应用列表末尾。应用很多时（例如同时保留其他本地应用商店），请在搜索框筛选或翻到最后一页，而不是只看第一页。
 
 ### 排查
 
 - **执行后目录仍然没有**：查看脚本输出中的「本地应用目录」；如果提示找不到 1Panel，请手动指定 `PANEL_BASE_DIR`（`/opt` 或 `/opt/1panel` 均可）。
-- **目录里有文件但 1Panel 不显示**：在应用商店页点击「同步本地应用」，并确认勾选了筛选中的「本地应用」。
+- **目录里有文件但 1Panel 不显示**：
+  1. 在应用商店页点击「同步本地应用」，打开「任务中心」确认该任务没有 `dsh-custom` 相关报错；
+  2. 在搜索框输入 `DeepSeek` 或 `DSH`，并清空标签筛选、勾选「显示本地应用」；
+  3. 1Panel 的搜索只匹配名称和描述，**不匹配应用 key**，所以直接搜索 `dsh-custom` 可能搜不到；
+  4. 本地应用排在列表最后，应用较多时请翻到最后一页。
 - **1Panel 计划任务执行失败**：查看「计划任务 → 执行记录」中的日志；如果服务器无法访问 GitHub，使用 `APPSTORE_DIR` 或 `APPSTORE_ARCHIVE_URL`。
 - 本地应用应位于 `<1Panel 数据目录>/resource/apps/local/<应用key>`，例如 `/opt/1panel/resource/apps/local/dsh-custom`。
 

@@ -18,7 +18,7 @@
 
 ## 安装
 
-在 1Panel「应用商店 → 本地应用」中加入 `ban-sky/appstore` 后安装 **DeepSeek Harness 自托管版**：
+在 1Panel「应用商店」同步本地应用后安装 **DeepSeek Harness（DSH）自托管版**（应用 key 为 `dsh-custom`；可在搜索框搜索 `DeepSeek` 或 `DSH`）：
 
 | 参数 | 说明 |
 | --- | --- |
