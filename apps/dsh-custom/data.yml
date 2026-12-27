@@ -1,18 +1,27 @@
-name: DeepSeek Harness 自托管版
+name: DeepSeek Harness（DSH）自托管版
 tags:
   - AI
-title: DeepSeek Harness 自托管版（优化登录页）
-description: 基于 DeepSeek Harness 官方版本构建，使用独立登录网关替代基础认证，并适配 1Panel。
+title: DeepSeek Harness（DSH）自托管版 · 优化登录页
+description: 基于 DeepSeek Harness 官方版本构建，内置优化登录网关，并适配 1Panel。
 additionalProperties:
   key: dsh-custom
-  name: DeepSeek Harness 自托管版
+  name: DeepSeek Harness（DSH）自托管版
   tags:
     - AI
   shortDescZh: DeepSeek Harness 官方版本 + 优化后的登录界面与安全会话
-  shortDescEn: DeepSeek Harness with a polished login page and secure sessions
+  shortDescEn: DeepSeek Harness with an optimized login page and secure sessions
   description:
-    en: Self-hosted DeepSeek Harness image with a custom sign-in page, secure session cookies, and 1Panel integration.
-    zh: 基于 DeepSeek Harness 官方版本的增强镜像，提供优化后的登录界面、安全会话 Cookie 与 1Panel 集成。
+    en: Self-hosted DeepSeek Harness with an optimized login page and secure sessions
+    es-es: DeepSeek Harness autoalojado con pagina de inicio de sesion optimizada y sesiones seguras
+    fa: 'نسخه خودمیزبان DeepSeek Harness با صفحه ورود بهینه و نشست‌های امن'
+    ja: セルフホスト版 DeepSeek Harness（最適化されたログイン画面と安全なセッション）
+    ms: DeepSeek Harness dihoskan sendiri dengan halaman log masuk yang dioptimumkan dan sesi selamat
+    pt-br: DeepSeek Harness auto-hospedado com pagina de login otimizada e sessoes seguras
+    ru: DeepSeek Harness на собственном сервере с оптимизированной страницей входа и безопасными сессиями
+    ko: 최적화된 로그인 페이지와 안전한 세션을 제공하는 셀프 호스팅 DeepSeek Harness
+    zh-Hant: 自託管 DeepSeek Harness 增強版，提供最佳化登入介面與安全工作階段
+    zh: 自托管 DeepSeek Harness 增强版，提供优化后的登录界面与安全会话
+    tr: Optimize giris sayfasi ve guvenli oturumlarla kendi sunucunuzda barindirilan DeepSeek Harness
   type: website
   crossVersionUpdate: true
   limit: 0

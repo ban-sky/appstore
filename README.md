@@ -14,7 +14,7 @@
 | [zerotier-planet](apps/zerotier-planet) | `2.0.15` | 自托管 ZeroTier planet + 控制器 |
 <!-- zerotier-planet:end -->
 <!-- dsh-custom:begin -->
-| [dsh-custom](apps/dsh-custom) | `0.3.0-rc.5` | DeepSeek Harness 自托管版：优化登录页与安全会话 |
+| [dsh-custom](apps/dsh-custom) | `0.3.0-rc.5-r1` | DeepSeek Harness（DSH）自托管版：优化登录页与安全会话 |
 <!-- dsh-custom:end -->
 
 ## 安装到 1Panel
@@ -85,8 +85,9 @@ APPSTORE_ARCHIVE_URL=https://你的镜像/appstore-main.tar.gz \
 
 - 应用 key：`dsh-custom`，与 1Panel 官方商店的 `deepseek-harness` 不冲突，可同时安装；
 - 镜像：`ghcr.io/ban-sky/dsh-selfhosted:<版本>`（以及 `:latest`），版本号见上方应用列表，支持 `linux/amd64` 与 `linux/arm64`；
-- 构建与发布流水线在 [ban-sky/dsh-selfhosted](https://github.com/ban-sky/dsh-selfhosted)：官方版本发布后自动打版本标签、由 GitHub Actions 构建多架构镜像并发布 Release；
-- 本仓库的 [sync-dsh-custom.yml](.github/workflows/sync-dsh-custom.yml) 每 6 小时检查一次上游最新 Release，校验 `SHA256SUMS` 后更新 `apps/dsh-custom` 的版本目录、`latest/` 与上方应用列表中的版本号；
+- 构建与发布流水线在 [ban-sky/dsh-selfhosted](https://github.com/ban-sky/dsh-selfhosted)：跟随 1Panel 官方应用 `deepseek-harness` 当前使用的 DSH 版本；项目版本为 `<DSH 版本>` 或 `<DSH 版本>-r<修订号>`，由 GitHub Actions 构建多架构镜像并发布 Release；
+- 本仓库的 [sync-dsh-custom.yml](.github/workflows/sync-dsh-custom.yml) 每 6 小时检查上游 `main` 分支的 `VERSION`，读取对应 `v<版本>` Release、校验 `SHA256SUMS` 后更新 `apps/dsh-custom` 的版本目录、`latest/` 与上方应用列表中的版本号；若该 Release 尚未就绪会跳过本次同步；
+- 应用的 `data.yml`、表单字段与说明对齐 1Panel 官方 `deepseek-harness` 应用结构（含 11 种语言），同时保留独立应用 key `dsh-custom` 与内置登录网关；
 - 登录方式为独立的 HTTPS 登录页（用户名 + 密码、安全会话 Cookie），不再使用 HTTP Basic Auth 弹窗。
 
 > 与 ZeroTier 相同，`ghcr.io/ban-sky/dsh-selfhosted` 首次发布时可能为私有。若工作流的匿名拉取校验失败，请到
@@ -119,7 +120,7 @@ APPSTORE_ARCHIVE_URL=https://你的镜像/appstore-main.tar.gz \
     │   ├── README_en.md
     │   ├── data.yml
     │   ├── logo.png
-    │   ├── 0.3.0-rc.5/                     # 固定版本
+    │   ├── 0.3.0-rc.5-r1/                  # 固定版本（项目版本）
     │   │   ├── data.yml
     │   │   └── docker-compose.yml
     │   └── latest/                         # latest 别名（镜像 tag 为 :latest）

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Pulls the newest DeepSeek Harness release published by dsh-selfhosted and
-// refreshes apps/dsh-custom (version directory, latest alias and README row).
+// Pulls the DeepSeek Harness release selected by dsh-selfhosted's main VERSION
+// and refreshes apps/dsh-custom (version directory, latest alias and README row).
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import {
@@ -26,33 +26,37 @@ const headers = {
 };
 if (TOKEN) headers.authorization = `Bearer ${TOKEN}`;
 
-function parseTag(tag) {
-  const match = /^v(\d+)\.(\d+)\.(\d+)(?:-(rc)\.(\d+))?$/.exec(tag);
-  if (!match) return null;
-  const [, major, minor, patch, pre, preNumber] = match;
-  return {
-    version: `${major}.${minor}.${patch}${pre ? `-${pre}.${preNumber}` : ''}`,
-    major: Number(major),
-    minor: Number(minor),
-    patch: Number(patch),
-    prerelease: pre ? { name: pre, number: Number(preNumber) } : null,
-  };
-}
-
-function compareParsed(a, b) {
-  for (const key of ['major', 'minor', 'patch']) {
-    if (a[key] !== b[key]) return a[key] - b[key];
+function parseVersion(value) {
+  const version = String(value).trim().replace(/^v/, '');
+  if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
+    throw new Error(`invalid project version in VERSION: ${JSON.stringify(value)}`);
   }
-  if (a.prerelease && !b.prerelease) return -1;
-  if (!a.prerelease && b.prerelease) return 1;
-  if (!a.prerelease && !b.prerelease) return 0;
-  return a.prerelease.number - b.prerelease.number;
+  return version;
 }
 
-async function api(path) {
-  const response = await fetch(`https://api.github.com${path}`, { headers });
+async function api(path, accept = 'application/vnd.github+json') {
+  const response = await fetch(`https://api.github.com${path}`, {
+    headers: { ...headers, accept },
+  });
   if (!response.ok) {
     throw new Error(`GitHub API request failed: ${response.status} ${response.statusText} (${path})`);
+  }
+  return response;
+}
+
+async function rawText(path) {
+  const response = await api(path, 'application/vnd.github.raw+json');
+  return response.text();
+}
+
+async function findRelease(version) {
+  const response = await fetch(
+    `https://api.github.com/repos/${UPSTREAM_REPO}/releases/tags/v${version}`,
+    { headers },
+  );
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error(`GitHub API request failed: ${response.status} ${response.statusText} (release v${version})`);
   }
   return response.json();
 }
@@ -89,7 +93,7 @@ function assertCleanTree(dir) {
       continue;
     }
     if (/\.(md|yml|yaml|txt)$/.test(entry.name)) {
-      if (readFileSync(path, 'utf8').includes('__DSH_VERSION__')) {
+      if (/__DSH_VERSION__|__PROJECT_VERSION__|__DSH_IMAGE_TAG__/.test(readFileSync(path, 'utf8'))) {
         throw new Error(`unrendered placeholder in ${path}`);
       }
     }
@@ -97,28 +101,25 @@ function assertCleanTree(dir) {
 }
 
 async function main() {
-  const releases = await api(`/repos/${UPSTREAM_REPO}/releases?per_page=50`);
-  const candidates = releases
-    .filter((release) => !release.draft)
-    .map((release) => ({ release, parsed: parseTag(release.tag_name) }))
-    .filter(({ parsed, release }) => {
-      if (!parsed) return false;
-      const names = new Set((release.assets ?? []).map((asset) => asset.name));
-      return names.has(`dsh-selfhosted-${parsed.version}.tar.gz`) && names.has('SHA256SUMS');
-    })
-    .sort((a, b) => compareParsed(b.parsed, a.parsed));
-
-  if (candidates.length === 0) {
-    throw new Error(`no published dsh-selfhosted release with assets found in ${UPSTREAM_REPO}`);
+  const version = parseVersion(
+    await rawText(`/repos/${UPSTREAM_REPO}/contents/VERSION`),
+  );
+  const release = await findRelease(version);
+  if (!release || release.draft) {
+    console.log(`skip: release v${version} is not published yet`);
+    return;
   }
 
-  const { release, parsed } = candidates[0];
-  const version = parsed.version;
   const archiveName = `dsh-selfhosted-${version}.tar.gz`;
+  const assets = new Map((release.assets ?? []).map((asset) => [asset.name, asset]));
+  if (!assets.has(archiveName) || !assets.has('SHA256SUMS')) {
+    console.log(`skip: release v${version} assets are not ready`);
+    return;
+  }
+
   const work = mkdtempSync(join(tmpdir(), 'appstore-dsh-custom-'));
 
   try {
-    const assets = new Map((release.assets ?? []).map((asset) => [asset.name, asset]));
     const archive = join(work, archiveName);
     const sums = join(work, 'SHA256SUMS');
     await download(assets.get(archiveName).browser_download_url, archive);
@@ -163,7 +164,7 @@ async function main() {
     }
     const row = [
       '<!-- dsh-custom:begin -->',
-      `| [dsh-custom](apps/dsh-custom) | \`${version}\` | DeepSeek Harness 自托管版：优化登录页与安全会话 |`,
+      `| [dsh-custom](apps/dsh-custom) | \`${version}\` | DeepSeek Harness（DSH）自托管版：优化登录页与安全会话 |`,
       '<!-- dsh-custom:end -->',
     ].join('\n');
     writeFileSync(readmePath, readme.replace(marker, row));

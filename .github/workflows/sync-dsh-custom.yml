@@ -32,14 +32,16 @@ jobs:
 
       - name: Validate synced app
         run: |
-          version="$(find apps/dsh-custom -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+' | head -n1)"
+          mapfile -t versions < <(find apps/dsh-custom -mindepth 1 -maxdepth 1 -type d ! -name latest -printf '%f\n')
+          test "${#versions[@]}" -eq 1
+          version="${versions[0]}"
           test -n "$version"
           grep -Fq "| [dsh-custom](apps/dsh-custom) | \`${version}\` |" README.md
           grep -q '^  key: dsh-custom$' apps/dsh-custom/data.yml
           diff -u apps/dsh-custom/latest/data.yml "apps/dsh-custom/${version}/data.yml"
           grep -q "ghcr.io/ban-sky/dsh-selfhosted:${version}" "apps/dsh-custom/${version}/docker-compose.yml"
           grep -q 'ghcr.io/ban-sky/dsh-selfhosted:latest' apps/dsh-custom/latest/docker-compose.yml
-          ! grep -rq '__DSH_VERSION__' apps/dsh-custom
+          ! grep -rqE '__DSH_VERSION__|__PROJECT_VERSION__|__DSH_IMAGE_TAG__' apps/dsh-custom
           CONTAINER_NAME=dsh-custom \
             HTTPS_ACCESS_HOST=localhost \
             DSH_AUTH_USERNAME=admin \
