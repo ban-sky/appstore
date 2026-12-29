@@ -1,6 +1,6 @@
 services:
   dsh-selfhosted:
-    image: ghcr.io/ban-sky/dsh-selfhosted:0.3.0-rc.5-r1
+    image: ghcr.io/ban-sky/dsh-selfhosted:0.4.0-rc.1-r1
     container_name: ${CONTAINER_NAME}
     restart: unless-stopped
     networks:

@@ -14,7 +14,7 @@
 | [zerotier-planet](apps/zerotier-planet) | `2.0.15` | 自托管 ZeroTier planet + 控制器 |
 <!-- zerotier-planet:end -->
 <!-- dsh-custom:begin -->
-| [dsh-custom](apps/dsh-custom) | `0.3.0-rc.5-r1` | DeepSeek Harness（DSH）自托管版：优化登录页与安全会话 |
+| [dsh-custom](apps/dsh-custom) | `0.4.0-rc.1-r1` | DeepSeek Harness（DSH）自托管版：优化登录页与安全会话 |
 <!-- dsh-custom:end -->
 
 ## 安装到 1Panel
