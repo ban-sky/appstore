@@ -2,7 +2,7 @@
 
 **DeepSeek Harness (dsh)** is DeepSeek's open-source agent development environment. It provides a web conversation interface, workspace file operations, command execution, tool use, and session management.
 
-This app is a self-hosted DeepSeek Harness enhancement built on official version `0.4.0-rc.1` (project version `0.4.0-rc.1-r1`), with a bundled login gateway instead of HTTP basic authentication:
+This app is a self-hosted DeepSeek Harness enhancement built on official version `0.4.0-rc.2` (project version `0.4.0-rc.2`), with a bundled login gateway instead of HTTP basic authentication:
 
 - Polished Chinese/English sign-in page, usable on mobile;
 - Username + password login with scrypt password hashing and constant-time comparison;
