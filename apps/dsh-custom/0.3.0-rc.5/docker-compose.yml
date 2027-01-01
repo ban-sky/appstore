@@ -1,0 +1,39 @@
+services:
+  dsh-selfhosted:
+    image: ghcr.io/ban-sky/dsh-selfhosted:0.3.0-rc.5
+    container_name: ${CONTAINER_NAME}
+    restart: unless-stopped
+    networks:
+      - 1panel-network
+    environment:
+      HTTPS_ACCESS_HOST: ${HTTPS_ACCESS_HOST}
+      DSH_AUTH_USERNAME: ${DSH_AUTH_USERNAME}
+      DSH_AUTH_PASSWORD: ${DSH_AUTH_PASSWORD}
+      DSH_PUBLIC_URL: "https://${HTTPS_ACCESS_HOST}:${PANEL_APP_PORT_HTTPS}"
+      DSH_HOME: /data/dsh
+      DSH_TELEMETRY_DISABLED: "1"
+      NARB_DISABLE_NATIVE_CACHE: "1"
+    volumes:
+      - ./data/dsh:/data/dsh
+      - ./data/workspace:/workspace
+      - ./data/certs:/data/certs
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "${PANEL_APP_PORT_HTTPS}:8443"
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=256m
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSk --max-time 5 https://127.0.0.1:8443/healthz >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 45s
+      retries: 3
+    labels:
+      createdBy: "Apps"
+
+networks:
+  1panel-network:
+    external: true

@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import {
   cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -153,8 +154,18 @@ async function main() {
       throw new Error('latest docker-compose.yml does not reference the latest image tag');
     }
 
-    rmSync(join(ROOT, 'apps', 'dsh-custom'), { recursive: true, force: true });
-    cpSync(sourceApp, join(ROOT, 'apps', 'dsh-custom'), { recursive: true });
+    // Merge the new release into apps/dsh-custom instead of replacing the
+    // directory, so already-built version directories stay available for
+    // installing or rolling back to older versions.
+    const targetApp = join(ROOT, 'apps', 'dsh-custom');
+    mkdirSync(targetApp, { recursive: true });
+    for (const name of ['data.yml', 'README.md', 'README_en.md', 'logo.png']) {
+      cpSync(join(sourceApp, name), join(targetApp, name));
+    }
+    rmSync(join(targetApp, 'latest'), { recursive: true, force: true });
+    cpSync(join(sourceApp, 'latest'), join(targetApp, 'latest'), { recursive: true });
+    rmSync(join(targetApp, version), { recursive: true, force: true });
+    cpSync(join(sourceApp, version), join(targetApp, version), { recursive: true });
 
     const readmePath = join(ROOT, 'README.md');
     const readme = readFileSync(readmePath, 'utf8');

@@ -32,22 +32,27 @@ jobs:
 
       - name: Validate synced app
         run: |
-          mapfile -t versions < <(find apps/dsh-custom -mindepth 1 -maxdepth 1 -type d ! -name latest -printf '%f\n')
-          test "${#versions[@]}" -eq 1
-          version="${versions[0]}"
-          test -n "$version"
-          grep -Fq "| [dsh-custom](apps/dsh-custom) | \`${version}\` |" README.md
+          mapfile -t versions < <(find apps/dsh-custom -mindepth 1 -maxdepth 1 -type d ! -name latest -printf '%f\n' | sort)
+          test "${#versions[@]}" -ge 1
+          current="$(sed -n 's/^| \[dsh-custom\](apps\/dsh-custom) | `\([^`]*\)` |.*/\1/p' README.md)"
+          test -n "$current"
+          test -d "apps/dsh-custom/${current}"
+          grep -Fq "| [dsh-custom](apps/dsh-custom) | \`${current}\` |" README.md
           grep -q '^  key: dsh-custom$' apps/dsh-custom/data.yml
-          diff -u apps/dsh-custom/latest/data.yml "apps/dsh-custom/${version}/data.yml"
-          grep -q "ghcr.io/ban-sky/dsh-selfhosted:${version}" "apps/dsh-custom/${version}/docker-compose.yml"
+          diff -u apps/dsh-custom/latest/data.yml "apps/dsh-custom/${current}/data.yml"
+          for version in "${versions[@]}"; do
+            test -f "apps/dsh-custom/${version}/data.yml"
+            test -f "apps/dsh-custom/${version}/docker-compose.yml"
+            grep -q "ghcr.io/ban-sky/dsh-selfhosted:${version}" "apps/dsh-custom/${version}/docker-compose.yml"
+            CONTAINER_NAME=dsh-custom \
+              HTTPS_ACCESS_HOST=localhost \
+              DSH_AUTH_USERNAME=admin \
+              DSH_AUTH_PASSWORD=test-password-123 \
+              PANEL_APP_PORT_HTTPS=10443 \
+              docker compose -f "apps/dsh-custom/${version}/docker-compose.yml" config --quiet
+          done
           grep -q 'ghcr.io/ban-sky/dsh-selfhosted:latest' apps/dsh-custom/latest/docker-compose.yml
           ! grep -rqE '__DSH_VERSION__|__PROJECT_VERSION__|__DSH_IMAGE_TAG__' apps/dsh-custom
-          CONTAINER_NAME=dsh-custom \
-            HTTPS_ACCESS_HOST=localhost \
-            DSH_AUTH_USERNAME=admin \
-            DSH_AUTH_PASSWORD=test-password-123 \
-            PANEL_APP_PORT_HTTPS=10443 \
-            docker compose -f "apps/dsh-custom/${version}/docker-compose.yml" config --quiet
 
       - name: Commit and push
         run: |

@@ -86,7 +86,7 @@ APPSTORE_ARCHIVE_URL=https://你的镜像/appstore-main.tar.gz \
 - 应用 key：`dsh-custom`，与 1Panel 官方商店的 `deepseek-harness` 不冲突，可同时安装；
 - 镜像：`ghcr.io/ban-sky/dsh-selfhosted:<版本>`（以及 `:latest`），版本号见上方应用列表，支持 `linux/amd64` 与 `linux/arm64`；
 - 构建与发布流水线在 [ban-sky/dsh-selfhosted](https://github.com/ban-sky/dsh-selfhosted)：跟随 1Panel 官方应用 `deepseek-harness` 当前使用的 DSH 版本；项目版本为 `<DSH 版本>` 或 `<DSH 版本>-r<修订号>`，由 GitHub Actions 构建多架构镜像并发布 Release；
-- 本仓库的 [sync-dsh-custom.yml](.github/workflows/sync-dsh-custom.yml) 每 6 小时检查上游 `main` 分支的 `VERSION`，读取对应 `v<版本>` Release、校验 `SHA256SUMS` 后更新 `apps/dsh-custom` 的版本目录、`latest/` 与上方应用列表中的版本号；若该 Release 尚未就绪会跳过本次同步；
+- 本仓库的 [sync-dsh-custom.yml](.github/workflows/sync-dsh-custom.yml) 每 6 小时检查上游 `main` 分支的 `VERSION`，读取对应 `v<版本>` Release、校验 `SHA256SUMS` 后把新版本目录合并进 `apps/dsh-custom`，并更新 `latest/` 与上方应用列表中的版本号；已构建的旧版本目录会保留，便于在 1Panel 中安装或回滚旧版本；若该 Release 尚未就绪会跳过本次同步；
 - 应用的 `data.yml`、表单字段与说明对齐 1Panel 官方 `deepseek-harness` 应用结构（含 11 种语言），同时保留独立应用 key `dsh-custom` 与内置登录网关；
 - 登录方式为独立的 HTTPS 登录页（用户名 + 密码、安全会话 Cookie），不再使用 HTTP Basic Auth 弹窗。
 
@@ -120,7 +120,10 @@ APPSTORE_ARCHIVE_URL=https://你的镜像/appstore-main.tar.gz \
     │   ├── README_en.md
     │   ├── data.yml
     │   ├── logo.png
-    │   ├── 0.3.0-rc.5-r1/                  # 固定版本（项目版本）
+    │   ├── 0.3.0-rc.5-r1/                  # 已发布版本（历史版本会保留）
+    │   │   ├── data.yml
+    │   │   └── docker-compose.yml
+    │   ├── 0.4.0-rc.2/                     # 当前版本
     │   │   ├── data.yml
     │   │   └── docker-compose.yml
     │   └── latest/                         # latest 别名（镜像 tag 为 :latest）
