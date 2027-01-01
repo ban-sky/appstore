@@ -88,6 +88,7 @@ APPSTORE_ARCHIVE_URL=https://你的镜像/appstore-main.tar.gz \
 - 构建与发布流水线在 [ban-sky/dsh-selfhosted](https://github.com/ban-sky/dsh-selfhosted)：跟随 1Panel 官方应用 `deepseek-harness` 当前使用的 DSH 版本；项目版本为 `<DSH 版本>` 或 `<DSH 版本>-r<修订号>`，由 GitHub Actions 构建多架构镜像并发布 Release；
 - 本仓库的 [sync-dsh-custom.yml](.github/workflows/sync-dsh-custom.yml) 每 6 小时检查上游 `main` 分支的 `VERSION`，读取对应 `v<版本>` Release、校验 `SHA256SUMS` 后把新版本目录合并进 `apps/dsh-custom`，并更新 `latest/` 与上方应用列表中的版本号；已构建的旧版本目录会保留，便于在 1Panel 中安装或回滚旧版本；若该 Release 尚未就绪会跳过本次同步；
 - 应用的 `data.yml`、表单字段与说明对齐 1Panel 官方 `deepseek-harness` 应用结构（含 11 种语言），同时保留独立应用 key `dsh-custom` 与内置登录网关；
+- 应用 logo 使用并缓存 1Panel 官方 `deepseek-harness` 应用的原版 `logo.png`，同步工作流不会覆盖它；
 - 登录方式为独立的 HTTPS 登录页（用户名 + 密码、安全会话 Cookie），不再使用 HTTP Basic Auth 弹窗。
 
 > 与 ZeroTier 相同，`ghcr.io/ban-sky/dsh-selfhosted` 首次发布时可能为私有。若工作流的匿名拉取校验失败，请到

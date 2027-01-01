@@ -159,7 +159,8 @@ async function main() {
     // installing or rolling back to older versions.
     const targetApp = join(ROOT, 'apps', 'dsh-custom');
     mkdirSync(targetApp, { recursive: true });
-    for (const name of ['data.yml', 'README.md', 'README_en.md', 'logo.png']) {
+    // Keep the cached official logo; do not overwrite it with release assets.
+    for (const name of ['data.yml', 'README.md', 'README_en.md']) {
       cpSync(join(sourceApp, name), join(targetApp, name));
     }
     rmSync(join(targetApp, 'latest'), { recursive: true, force: true });
